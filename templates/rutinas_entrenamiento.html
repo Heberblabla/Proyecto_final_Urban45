@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Plan de Entrenamiento - Urban 45{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Plan de Entrenamiento y Progreso Físico</h2>
+    <p class="text-secondary mb-0">
+        Asignación de rutinas personalizadas y seguimiento del progreso físico de los socios.
+    </p>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Columna Izquierda: Asignación de Rutina -->
+    <div class="col-lg-6">
+        <div class="tarjeta-urban p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-diagram-3-fill text-warning me-1"></i>
+                Asignar Plan de Entrenamiento
+            </h5>
+
+            <form method="post" action="{% url 'rutinas_entrenamiento' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_cliente" class="form-label fw-semibold small">Seleccionar Cliente:</label>
+                    <select id="id_cliente" name="id_cliente" class="form-select" required>
+                        {% for cliente in clientes_bd %}
+                        <option value="{{ cliente.id_cliente }}" {% if datos_evaluacion.id_cliente == cliente.id_cliente|stringformat:'s' %}selected{% endif %}>
+                            {{ cliente.obtener_nombre_completo }} ({{ cliente.dni }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_objetivo" class="form-label fw-semibold small">Objetivos del Cliente:</label>
+                    <select id="id_objetivo" name="objetivo" class="form-select">
+                        <option value="masa_muscular" {% if datos_evaluacion.objetivo == 'masa_muscular' %}selected{% endif %}>
+                            Aumentar su masa muscular (Hipertrofia y Fuerza)
+                        </option>
+                        <option value="perdida_peso" {% if datos_evaluacion.objetivo == 'perdida_peso' %}selected{% endif %}>
+                            Pérdida de peso y reducción de porcentaje graso
+                        </option>
+                        <option value="resistencia" {% if datos_evaluacion.objetivo == 'resistencia' %}selected{% endif %}>
+                            Mejorar resistencia cardiovascular y tonificación
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_condicion" class="form-label fw-semibold small">Capacidades Físicas Actuales:</label>
+                    <select id="id_condicion" name="condicion_fisica" class="form-select">
+                        <option value="buena" {% if datos_evaluacion.condicion_fisica == 'buena' %}selected{% endif %}>
+                            Buena (Con experiencia previa en entrenamiento)
+                        </option>
+                        <option value="intermedia" {% if datos_evaluacion.condicion_fisica == 'intermedia' %}selected{% endif %}>
+                            Intermedia (Actividad física moderada)
+                        </option>
+                        <option value="inicial" {% if datos_evaluacion.condicion_fisica == 'inicial' %}selected{% endif %}>
+                            Inicial / Condiciones bajas (Principiante)
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_lesion" class="form-label fw-semibold small">¿Reporta molestia o lesión articular?</label>
+                    <select id="id_lesion" name="tiene_lesion" class="form-select">
+                        <option value="no" {% if datos_evaluacion.tiene_lesion == 'no' %}selected{% endif %}>
+                            No, sin restricciones articulares
+                        </option>
+                        <option value="si" {% if datos_evaluacion.tiene_lesion == 'si' %}selected{% endif %}>
+                            Sí, requiere ejercicios de bajo impacto
+                        </option>
+                    </select>
+                </div>
+
+                {% if rol_usuario == 'ADMINISTRADOR' or rol_usuario == 'ENTRENADOR' %}
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-dark btn-lg">
+                        <i class="bi bi-check2-circle me-1"></i> Asignar Rutina
+                    </button>
+                </div>
+                {% else %}
+                <div class="alert alert-light border small mb-0">
+                    Solo Entrenadores o Administradores pueden asignar rutinas.
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Resultado o Programas Disponibles -->
+    <div class="col-lg-6">
+        {% if resultado_recomendacion %}
+        <div class="tarjeta-urban p-4 border-top border-4 border-warning">
+            <span class="badge bg-warning text-dark mb-2 px-3 py-2">
+                <i class="bi bi-lightbulb-fill me-1"></i> Rutina Asignada
+            </span>
+            <h4 class="fw-bold mb-1">{{ resultado_recomendacion.rutina }}</h4>
+            <p class="text-muted small mb-3">
+                Socio evaluado: <strong>{{ cliente_evaluado_nombre }}</strong>
+            </p>
+
+            <div class="p-3 bg-light rounded border mb-3">
+                <div class="mb-2">
+                    <span class="text-secondary small d-block">Frecuencia sugerida:</span>
+                    <span class="fw-bold">{{ resultado_recomendacion.frecuencia }}</span>
+                </div>
+                <div class="mb-2">
+                    <span class="text-secondary small d-block">Entrenador responsable:</span>
+                    <span class="fw-bold">{{ resultado_recomendacion.entrenador }}</span>
+                </div>
+                <div>
+                    <span class="text-secondary small d-block">Recomendación:</span>
+                    <span class="small">{{ resultado_recomendacion.explicacion }}</span>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="tarjeta-urban p-4">
+            <h5 class="fw-bold mb-3">Programas de Entrenamiento Disponibles</h5>
+            <p class="text-secondary small">
+                Selecciona los datos del socio a la izquierda para asignar la rutina más adecuada según su objetivo y condición física:
+            </p>
+            <div class="list-group list-group-flush small">
+                {% for rutina in catalogo_rutinas %}
+                <div class="list-group-item px-0 py-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold text-dark">{{ rutina.nombre }}</span>
+                        <span class="badge bg-light text-dark border">{{ rutina.frecuencia }}</span>
+                    </div>
+                    <p class="text-secondary mb-1">{{ rutina.enfoque }}</p>
+                    <small class="text-muted">Entrenador: {{ rutina.entrenador }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tabla Real de Rutinas Asignadas -->
+<div class="tarjeta-urban p-4 mb-4">
+    <h5 class="fw-bold mb-3">
+        <i class="bi bi-list-check text-primary me-1"></i>
+        Rutinas Asignadas ({{ rutinas_asignadas|length }})
+    </h5>
+    <div class="table-responsive">
+        <table class="table table-hover tabla-urban mb-0">
+            <thead>
+                <tr>
+                    <th>Socio</th>
+                    <th>Rutina Asignada</th>
+                    <th>Frecuencia</th>
+                    <th>Entrenador</th>
+                    <th>Fecha</th>
+                    {% if rol_usuario == 'ADMINISTRADOR' or rol_usuario == 'ENTRENADOR' %}
+                    <th class="text-end">Acción</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for rut in rutinas_asignadas %}
+                <tr>
+                    <td class="fw-bold">{{ rut.cliente.obtener_nombre_completo }}</td>
+                    <td>{{ rut.nombre_rutina }}</td>
+                    <td class="small">{{ rut.frecuencia }}</td>
+                    <td>{{ rut.entrenador_asignado }}</td>
+                    <td class="small">{{ rut.fecha_asignacion }}</td>
+                    {% if rol_usuario == 'ADMINISTRADOR' or rol_usuario == 'ENTRENADOR' %}
+                    <td class="text-end">
+                        <form method="post" action="{% url 'eliminar_rutina' rut.id_rutina %}" class="d-inline"
+                              onsubmit="return confirm('¿Eliminar esta rutina asignada?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-3">No hay rutinas registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Registrar Nuevo Progreso + Tabla Progreso de los Clientes -->
+{% if rol_usuario == 'ADMINISTRADOR' or rol_usuario == 'ENTRENADOR' %}
+<div class="tarjeta-urban p-4 mb-4">
+    <h5 class="fw-bold mb-3">
+        <i class="bi bi-plus-circle-fill text-success me-1"></i>
+        Registrar Sesión de Progreso Físico
+    </h5>
+    <form method="post" action="{% url 'registrar_progreso' %}" class="row g-3 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-3">
+            <label for="id_cliente_prog" class="form-label small fw-semibold">Socio</label>
+            <select id="id_cliente_prog" name="id_cliente" class="form-select" required>
+                {% for cliente in clientes_bd %}
+                <option value="{{ cliente.id_cliente }}">{{ cliente.obtener_nombre_completo }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label for="id_fecha_prog" class="form-label small fw-semibold">Fecha</label>
+            <input type="date" id="id_fecha_prog" name="fecha" value="{{ fecha_hoy }}" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+            <label for="id_peso_prog" class="form-label small fw-semibold">Peso (kg)</label>
+            <input type="number" step="0.5" min="0" id="id_peso_prog" name="peso_levantado_kg" value="60" class="form-control" required>
+        </div>
+        <div class="col-md-1">
+            <label for="id_reps_prog" class="form-label small fw-semibold">Reps</label>
+            <input type="number" min="1" id="id_reps_prog" name="repeticiones" value="10" class="form-control" required>
+        </div>
+        <div class="col-md-2">
+            <label for="id_com_prog" class="form-label small fw-semibold">Comentario</label>
+            <input type="text" id="id_com_prog" name="comentario" placeholder="Observación..." class="form-control">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-urban w-100">Guardar Avance</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+<div class="tarjeta-urban p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold mb-1">Progreso de los Clientes</h4>
+            <p class="text-secondary small mb-0">Historial de peso levantado y repeticiones por sesión.</p>
+        </div>
+        <span class="badge bg-info-subtle text-dark border px-3 py-2">
+            Promedio de peso levantado: <strong>{{ promedio_peso }} kg</strong>
+        </span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover tabla-urban mb-0">
+            <thead>
+                <tr>
+                    <th>Nombre del Cliente</th>
+                    <th>Fecha</th>
+                    <th>Peso Levantado (kg)</th>
+                    <th>Repeticiones</th>
+                    <th>Comentario del Entrenador</th>
+                    {% if rol_usuario == 'ADMINISTRADOR' or rol_usuario == 'ENTRENADOR' %}
+                    <th class="text-end">Acción</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in progresos %}
+                <tr>
+                    <td class="fw-bold">{{ reg.cliente }}</td>
+                    <td>{{ reg.fecha }}</td>
+                    <td class="fw-semibold">{{ reg.peso_levantado_kg }} kg</td>
+                    <td>{{ reg.repeticiones }}</td>
+                    <td class="text-secondary">{{ reg.comentario }}</td>
+                    {% if rol_usuario == 'ADMINISTRADOR' or rol_usuario == 'ENTRENADOR' %}
+                    <td class="text-end">
+                        <form method="post" action="{% url 'eliminar_progreso' reg.id_progreso %}" class="d-inline"
+                              onsubmit="return confirm('¿Eliminar este registro de progreso?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted py-3">Sin registros de progreso físico.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Comprobante #{{ pago_obj.id_pago }} - Urban 45{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Comprobante de Pago #{{ pago_obj.id_pago }}</h3>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-dark" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Imprimir Comprobante
+        </button>
+        <a href="{% url 'gestion_pagos' %}" class="btn btn-outline-secondary">Volver a Pagos</a>
+    </div>
+</div>
+
+<div class="tarjeta-urban p-4 mx-auto" style="max-width: 680px;">
+    <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-0">URBAN 45 — GIMNASIO SMART</h4>
+            <small class="text-muted">Sede Pisco, Ica — Perú | Comprobante Interno de Caja</small>
+        </div>
+        <div class="text-end">
+            <div class="fs-5 fw-bold text-primary">RECIBO #{{ pago_obj.id_pago }}</div>
+            <span class="badge {% if pago_obj.estado_pago == 'Pagado' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                {{ pago_obj.estado_pago }}
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-3 small mb-4">
+        <div class="col-sm-6">
+            <div class="text-muted">Cliente / Socio:</div>
+            <div class="fw-bold fs-6">{{ pago_obj.cliente.obtener_nombre_completo }}</div>
+            <div>DNI: {{ pago_obj.cliente.dni }}</div>
+            <div>Correo: {{ pago_obj.cliente.correo }}</div>
+        </div>
+        <div class="col-sm-6 text-sm-end">
+            <div class="text-muted">Fecha de Emisión:</div>
+            <div class="fw-semibold">{{ pago_obj.fecha_pago }}</div>
+            {% if pago_obj.membresia %}
+            <div class="mt-1 text-muted">Plan Asociado:</div>
+            <div class="fw-semibold">{{ pago_obj.membresia.plan.nombre_plan }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <table class="table table-bordered mb-4">
+        <thead class="table-light">
+            <tr>
+                <th>Concepto Facturado</th>
+                <th class="text-end" style="width: 160px;">Importe (S/.)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>{{ pago_obj.concepto }}</td>
+                <td class="text-end fw-bold">S/. {{ pago_obj.monto|floatformat:2 }}</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr>
+                <th class="text-end">TOTAL</th>
+                <th class="text-end fs-5 text-success">S/. {{ pago_obj.monto|floatformat:2 }}</th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="text-center text-muted small border-top pt-3">
+        Gracias por entrenar en Urban 45 — Documento generado desde el sistema web oficial.
+    </div>
+</div>
+{% endblock %}

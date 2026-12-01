@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Gestión de Membresías - Urban 45{% endblock %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Gestión de Planes y Membresías</h2>
+        <p class="text-secondary mb-0">
+            Catálogo de planes, tarifas promocionales y control de vigencias.
+        </p>
+    </div>
+    <!-- Selector de Descuento Promocional -->
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="small fw-semibold text-secondary">Promoción:</span>
+        <a href="?descuento=0&plan_simulado={{ plan_simulado_nombre }}&meses={{ meses_simulados }}"
+           class="btn btn-sm {% if porcentaje_descuento == 0 %}btn-dark{% else %}btn-outline-dark{% endif %}">Normal (0%)</a>
+        <a href="?descuento=10&plan_simulado={{ plan_simulado_nombre }}&meses={{ meses_simulados }}"
+           class="btn btn-sm {% if porcentaje_descuento == 10 %}btn-urban{% else %}btn-outline-secondary{% endif %}">-10%</a>
+        <a href="?descuento=15&plan_simulado={{ plan_simulado_nombre }}&meses={{ meses_simulados }}"
+           class="btn btn-sm {% if porcentaje_descuento == 15 %}btn-urban{% else %}btn-outline-secondary{% endif %}">-15%</a>
+        <a href="?descuento=20&plan_simulado={{ plan_simulado_nombre }}&meses={{ meses_simulados }}"
+           class="btn btn-sm {% if porcentaje_descuento == 20 %}btn-urban{% else %}btn-outline-secondary{% endif %}">-20%</a>
+    </div>
+</div>
+
+<!-- Tarjetas de los Planes de Membresía -->
+<div class="row g-4 mb-4">
+    {% for plan in planes %}
+    <div class="col-md-4">
+        <div class="tarjeta-urban p-4 d-flex flex-column border-top border-4 border-{{ plan.color_etiqueta }}">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h4 class="fw-bold mb-0">Plan {{ plan.nombre }}</h4>
+                <span class="badge bg-{{ plan.color_etiqueta }} {% if plan.color_etiqueta == 'warning' %}text-dark{% endif %}">
+                    {{ plan.duracion_dias }} días
+                </span>
+            </div>
+
+            <div class="my-3">
+                {% if porcentaje_descuento > 0 %}
+                    <span class="text-decoration-line-through text-muted me-2">S/. {{ plan.precio|floatformat:2 }}</span>
+                    <span class="fs-2 fw-bold text-success">S/. {{ plan.precio_con_descuento|floatformat:2 }}</span>
+                    <span class="badge bg-success-subtle text-success ms-1">Ahorras S/. {{ plan.ahorro|floatformat:2 }}</span>
+                {% else %}
+                    <span class="fs-2 fw-bold text-dark">S/. {{ plan.precio|floatformat:2 }}</span>
+                    <span class="text-muted small">/ mes</span>
+                {% endif %}
+            </div>
+
+            <p class="text-secondary small flex-grow-1">{{ plan.beneficios }}</p>
+
+            <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                <span class="small text-muted">Código: {{ plan.codigo }}</span>
+                <a href="{% url 'lista_clientes' %}?plan={{ plan.nombre }}" class="btn btn-sm btn-outline-dark">
+                    Ver socios inscritos
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Simulador Recursivo + Asignación Real de Membresía -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="tarjeta-urban p-4">
+            <h5 class="fw-bold mb-2">
+                <i class="bi bi-calculator text-primary me-1"></i>
+                Calculadora de Planes por Meses
+            </h5>
+            <p class="text-secondary small">
+                Calcula el costo total al contratar varios meses consecutivos (descuento de S/. 5.00 por cada mes adicional desde el segundo).
+            </p>
+
+            <form method="get" action="{% url 'gestion_membresias' %}" class="row g-3 align-items-end mb-3">
+                <input type="hidden" name="descuento" value="{{ porcentaje_descuento }}">
+
+                <div class="col-sm-5">
+                    <label for="id_plan_sim" class="form-label small fw-semibold">Plan</label>
+                    <select id="id_plan_sim" name="plan_simulado" class="form-select">
+                        {% for plan in planes_bd %}
+                        <option value="{{ plan.nombre_plan }}" {% if plan_simulado_nombre == plan.nombre_plan %}selected{% endif %}>
+                            {{ plan.nombre_plan }} (S/. {{ plan.precio_mensual|floatformat:2 }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-sm-4">
+                    <label for="id_meses" class="form-label small fw-semibold">Meses</label>
+                    <select id="id_meses" name="meses" class="form-select">
+                        <option value="1" {% if meses_simulados == 1 %}selected{% endif %}>1 mes</option>
+                        <option value="2" {% if meses_simulados == 2 %}selected{% endif %}>2 meses</option>
+                        <option value="3" {% if meses_simulados == 3 %}selected{% endif %}>3 meses</option>
+                        <option value="6" {% if meses_simulados == 6 %}selected{% endif %}>6 meses</option>
+                        <option value="12" {% if meses_simulados == 12 %}selected{% endif %}>12 meses</option>
+                    </select>
+                </div>
+
+                <div class="col-sm-3">
+                    <button type="submit" class="btn btn-dark w-100">Calcular</button>
+                </div>
+            </form>
+
+            <div class="row g-2 text-center bg-light p-2 rounded border">
+                <div class="col-4">
+                    <div class="small text-muted">Precio Normal</div>
+                    <div class="fw-semibold text-secondary">S/. {{ costo_sin_beneficio|floatformat:2 }}</div>
+                </div>
+                <div class="col-4">
+                    <div class="small text-muted">Total a Pagar</div>
+                    <div class="fw-bold text-success">S/. {{ costo_recursivo_total|floatformat:2 }}</div>
+                </div>
+                <div class="col-4">
+                    <div class="small text-muted">Ahorro</div>
+                    <div class="fw-bold text-primary">S/. {{ ahorro_fidelidad|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if rol_usuario == 'ADMINISTRADOR' or rol_usuario == 'RECEPCIONISTA' %}
+    <div class="col-lg-6">
+        <div class="tarjeta-urban p-4">
+            <h5 class="fw-bold mb-2">
+                <i class="bi bi-plus-circle-fill text-warning me-1"></i>
+                Asignar Nueva Membresía a un Socio
+            </h5>
+            <p class="text-secondary small">
+                Registra una nueva suscripción calculando el monto total según la duración elegida y genera su comprobante.
+            </p>
+            <form method="post" action="{% url 'asignar_membresia' %}" class="row g-3">
+                {% csrf_token %}
+                <div class="col-sm-6">
+                    <label for="id_cliente_asig" class="form-label small fw-semibold">Socio</label>
+                    <select id="id_cliente_asig" name="id_cliente" class="form-select" required>
+                        {% for c in clientes_bd %}
+                        <option value="{{ c.id_cliente }}">{{ c.obtener_nombre_completo }} ({{ c.dni }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label for="id_plan_asig" class="form-label small fw-semibold">Plan</label>
+                    <select id="id_plan_asig" name="id_plan" class="form-select" required>
+                        {% for plan in planes_bd %}
+                        <option value="{{ plan.id_plan }}">{{ plan.nombre_plan }} (S/. {{ plan.precio_mensual|floatformat:2 }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label for="id_meses_asig" class="form-label small fw-semibold">Duración</label>
+                    <select id="id_meses_asig" name="meses" class="form-select">
+                        <option value="1">1 mes</option>
+                        <option value="3">3 meses (con descuento)</option>
+                        <option value="6">6 meses (con descuento)</option>
+                        <option value="12">12 meses (con descuento)</option>
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label for="id_pago_asig" class="form-label small fw-semibold">Estado del Pago</label>
+                    <select id="id_pago_asig" name="estado_pago" class="form-select">
+                        <option value="Pagado">Pagado</option>
+                        <option value="Pendiente">Pendiente de cobro</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-urban px-4">
+                        <i class="bi bi-check2-circle me-1"></i> Asignar Membresía y Generar Pago
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Tabla Real de Membresías en Base de Datos -->
+<div class="tarjeta-urban p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-table me-1 text-secondary"></i>
+            Membresías Registradas ({{ membresias_bd|length }})
+        </h5>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover tabla-urban mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Socio</th>
+                    <th>Plan</th>
+                    <th>Inicio</th>
+                    <th>Vencimiento</th>
+                    <th>Días Restantes</th>
+                    <th>Estado</th>
+                    {% if rol_usuario != 'ENTRENADOR' %}
+                    <th class="text-end">Acciones</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in membresias_bd %}
+                <tr>
+                    <td class="fw-bold">#{{ m.id_membresia }}</td>
+                    <td>
+                        <a href="{% url 'detalle_cliente' m.cliente.id_cliente %}" class="text-decoration-none text-dark fw-semibold">
+                            {{ m.cliente.obtener_nombre_completo }}
+                        </a>
+                    </td>
+                    <td>{{ m.plan.nombre_plan }}</td>
+                    <td class="small">{{ m.fecha_inicio }}</td>
+                    <td class="small">{{ m.fecha_fin }}</td>
+                    <td>{{ m.dias_restantes }} días</td>
+                    <td>
+                        {% with est=m.estado_calculado %}
+                        {% if est == 'Activa' %}
+                            <span class="badge bg-success">Activa</span>
+                        {% elif est == 'Por Vencer' %}
+                            <span class="badge bg-warning text-dark">Por Vencer</span>
+                        {% elif est == 'Cancelada' %}
+                            <span class="badge bg-secondary">Cancelada</span>
+                        {% else %}
+                            <span class="badge bg-danger">Vencida</span>
+                        {% endif %}
+                        {% endwith %}
+                    </td>
+                    {% if rol_usuario != 'ENTRENADOR' %}
+                    <td class="text-end text-nowrap">
+                        <form method="post" action="{% url 'renovar_membresia' m.id_membresia %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Renovar +{{ m.plan.duracion_dias }} días">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Renovar
+                            </button>
+                        </form>
+                        {% if m.estado_calculado != 'Cancelada' %}
+                        <form method="post" action="{% url 'cancelar_membresia' m.id_membresia %}" class="d-inline"
+                              onsubmit="return confirm('¿Cancelar esta membresía de {{ m.cliente.obtener_nombre_completo }}?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancelar membresía">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">No hay membresías registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

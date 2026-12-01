@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Panel Principal - Urban 45{% endblock %}
+
+{% block contenido %}
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Bienvenido a Urban 45</h2>
+    <p class="text-secondary mb-0">
+        Gestión integral en tiempo real de socios, membresías, cobros y planes de entrenamiento.
+    </p>
+</div>
+
+<!-- Indicadores numéricos reales calculados con Programación Funcional (filter, map, reduce) -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="tarjeta-urban p-3 border-start border-4 border-primary">
+            <div class="text-muted small fw-semibold">CLIENTES REGISTRADOS</div>
+            <div class="fs-2 fw-bold text-dark">{{ total_clientes }}</div>
+            <div class="small text-success">
+                <i class="bi bi-check-circle-fill"></i> {{ cantidad_activos }} con membresía activa
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="tarjeta-urban p-3 border-start border-4 border-warning">
+            <div class="text-muted small fw-semibold">MEMBRESÍAS POR VENCER</div>
+            <div class="fs-2 fw-bold text-dark">{{ cantidad_por_vencer }}</div>
+            <div class="small text-danger">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ cantidad_vencidos }} vencidas
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="tarjeta-urban p-3 border-start border-4 border-success">
+            <div class="text-muted small fw-semibold">INGRESOS RECAUDADOS</div>
+            <div class="fs-2 fw-bold text-success">S/. {{ ingresos_recaudados|floatformat:2 }}</div>
+            <div class="small text-muted">Total cobrado a la fecha</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="tarjeta-urban p-3 border-start border-4 border-info">
+            <div class="text-muted small fw-semibold">PROMEDIO CARGA FÍSICA</div>
+            <div class="fs-2 fw-bold text-dark">{{ promedio_peso_kg }} kg</div>
+            <div class="small text-muted">Promedio de sesiones registradas</div>
+        </div>
+    </div>
+</div>
+
+<!-- Resumen de Secciones -->
+<h4 class="fw-bold mb-3">Resumen de Secciones</h4>
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="tarjeta-urban p-4 text-center d-flex flex-column">
+            <div>
+                <div class="icono-seccion bg-warning-subtle text-warning mx-auto">
+                    <i class="bi bi-person-vcard-fill"></i>
+                </div>
+                <h5 class="fw-bold">Membresía</h5>
+                <p class="text-secondary small">
+                    Administra planes, asigna suscripciones, renueva vigencias y consulta promociones y tarifas.
+                </p>
+            </div>
+            <div class="mt-auto pt-2">
+                <a href="{% url 'gestion_membresias' %}" class="btn btn-outline-primary btn-sm px-3">Ver más</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="tarjeta-urban p-4 text-center d-flex flex-column">
+            <div>
+                <div class="icono-seccion bg-primary-subtle text-primary mx-auto">
+                    <i class="bi bi-heart-pulse-fill"></i>
+                </div>
+                <h5 class="fw-bold">Plan de Entrenamiento</h5>
+                <p class="text-secondary small">
+                    Asigna rutinas personalizadas y registra el progreso físico de cada socio.
+                </p>
+            </div>
+            <div class="mt-auto pt-2">
+                <a href="{% url 'rutinas_entrenamiento' %}" class="btn btn-outline-primary btn-sm px-3">Ver más</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="tarjeta-urban p-4 text-center d-flex flex-column">
+            <div>
+                <div class="icono-seccion bg-success-subtle text-success mx-auto">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <h5 class="fw-bold">Clientes y Accesos</h5>
+                <p class="text-secondary small">
+                    Consulta socios, filtra por plan o estado, edita fichas y valida el ingreso diario al gimnasio.
+                </p>
+            </div>
+            <div class="mt-auto pt-2">
+                <a href="{% url 'lista_clientes' %}" class="btn btn-outline-primary btn-sm px-3">Ver más</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="tarjeta-urban p-4 text-center d-flex flex-column">
+            <div>
+                <div class="icono-seccion bg-danger-subtle text-danger mx-auto">
+                    <i class="bi bi-cash-coin"></i>
+                </div>
+                <h5 class="fw-bold">Pagos y Facturación</h5>
+                <p class="text-secondary small">
+                    Registra cobros, confirma facturas pendientes, imprime comprobantes y exporta reportes CSV.
+                </p>
+            </div>
+            <div class="mt-auto pt-2">
+                <a href="{% url 'gestion_pagos' %}" class="btn btn-outline-primary btn-sm px-3">Ver más</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alertas de renovación prioritaria -->
+{% if clientes_por_renovar %}
+<div class="tarjeta-urban p-4 mb-4 border-start border-4 border-warning">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-bell-fill text-warning me-1"></i>
+            Alertas de Vigencia (Por Vencer o Vencidas)
+        </h5>
+        <a href="{% url 'gestion_membresias' %}" class="btn btn-sm btn-outline-dark">Administrar Membresías</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr class="text-muted small">
+                    <th>Socio</th>
+                    <th>Plan</th>
+                    <th>Estado</th>
+                    <th>Días Restantes</th>
+                    <th class="text-end">Acción Rápida</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in clientes_por_renovar %}
+                <tr>
+                    <td class="fw-semibold">
+                        <a href="{% url 'detalle_cliente' c.id_cliente %}" class="text-decoration-none text-dark">
+                            {{ c.nombre }} {{ c.apellidos }}
+                        </a>
+                    </td>
+                    <td>{{ c.tipo_membresia }}</td>
+                    <td>
+                        {% if c.estado_membresia == 'Por Vencer' %}
+                            <span class="badge bg-warning text-dark">Por Vencer</span>
+                        {% else %}
+                            <span class="badge bg-danger">Vencida</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ c.dias_restantes }} días</td>
+                    <td class="text-end">
+                        {% if c.membresia_actual and rol_usuario != 'ENTRENADOR' %}
+                        <form method="post" action="{% url 'renovar_membresia' c.membresia_actual.id_membresia %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="origen" value="panel">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="bi bi-arrow-clockwise me-1"></i> Renovar (+{{ c.membresia_actual.plan.duracion_dias }}d)
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'detalle_cliente' c.id_cliente %}" class="btn btn-sm btn-outline-secondary">Ver ficha</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Sección Inferior: Últimos Movimientos y Pagos -->
+<h4 class="fw-bold mb-3">Información Detallada — Últimos Movimientos y Pagos</h4>
+<div class="tarjeta-urban p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <span class="fw-semibold">Comprobantes recientes</span>
+            <span class="text-muted small d-block">
+                Total pagado: <strong>S/. {{ ingresos_recaudados|floatformat:2 }}</strong> |
+                Monto por cobrar: <strong>S/. {{ pagos_pendientes|floatformat:2 }}</strong>
+            </span>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'gestion_pagos' %}" class="btn btn-sm btn-outline-dark">
+                <i class="bi bi-receipt me-1"></i> Ir a Gestión de Pagos
+            </a>
+            <a href="{% url 'lista_clientes' %}" class="btn btn-sm btn-dark">
+                <i class="bi bi-search me-1"></i> Ver todos los clientes
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover tabla-urban mb-0">
+            <thead>
+                <tr>
+                    <th>ID Recibo</th>
+                    <th>Cliente</th>
+                    <th>Plan / Concepto</th>
+                    <th>Monto</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th class="text-end">Comprobante</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pago in ultimos_pagos %}
+                <tr>
+                    <td class="fw-bold">#{{ pago.id_factura }}</td>
+                    <td>{{ pago.cliente }}</td>
+                    <td>{{ pago.concepto }}</td>
+                    <td class="fw-semibold">S/. {{ pago.monto|floatformat:2 }}</td>
+                    <td>{{ pago.fecha }}</td>
+                    <td>
+                        {% if pago.estado == 'Pagado' %}
+                            <span class="badge bg-success">Pagado</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pendiente</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'comprobante_pago' pago.id_pago %}" class="btn btn-sm btn-outline-dark">
+                            <i class="bi bi-printer"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-3">No hay comprobantes registrados aún.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
